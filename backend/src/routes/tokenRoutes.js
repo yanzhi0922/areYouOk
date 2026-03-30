@@ -1,19 +1,16 @@
-// Token路由
-// 单用户系统，但保留Token验证功能（用于设置页面和引导页验证智谱AI Token）
 const express = require('express');
-const router = express.Router();
 const TokenController = require('../controllers/tokenController');
 
-// 验证Token（用于设置页面和引导页）
+const router = express.Router();
+
 router.post('/verify', TokenController.verifyToken);
-
-// 保存Token
 router.post('/save', TokenController.saveToken);
-
-// 获取Token
 router.get('/get', TokenController.getToken);
+router.delete('/delete', TokenController.deleteAllTokens);
 
-// 删除Token
-router.delete('/delete', TokenController.deleteToken);
+router.get('/', TokenController.listTokens);
+router.post('/', TokenController.createToken);
+router.put('/:id', TokenController.updateToken);
+router.delete('/:id', TokenController.deleteToken);
 
 module.exports = router;

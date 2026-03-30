@@ -1,34 +1,34 @@
-// 数据库初始化脚本
-const db = require('./connection');
 const fs = require('fs');
 const path = require('path');
+const db = require('./connection');
+const { runMigrations } = require('./migrate');
 
-// 读取SQL文件
 const schemaPath = path.join(__dirname, 'schema.sql');
 const schema = fs.readFileSync(schemaPath, 'utf8');
 
-// 执行初始化
 db.serialize(() => {
-    
-
-    // 创建表
-    db.exec(schema, (err) => {
-        if (err) {
-            console.error('数据库初始化失败:', err.message);
+    db.exec(schema, async (schemaError) => {
+        if (schemaError) {
+            console.error('数据库初始化失败:', schemaError.message);
             process.exit(1);
-        } else {
-            
+            return;
         }
 
-        // 关闭数据库连接
-        db.close((err) => {
-            if (err) {
-                console.error('关闭数据库连接失败:', err.message);
-                process.exit(1);
-            } else {
-                
+        try {
+            await runMigrations();
+            console.log('数据库初始化完成');
+            db.close((closeError) => {
+                if (closeError) {
+                    console.error('关闭数据库连接失败:', closeError.message);
+                    process.exit(1);
+                    return;
+                }
+
                 process.exit(0);
-            }
-        });
+            });
+        } catch (migrationError) {
+            console.error('数据库迁移失败:', migrationError.message);
+            process.exit(1);
+        }
     });
 });

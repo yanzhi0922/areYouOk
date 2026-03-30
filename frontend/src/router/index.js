@@ -53,10 +53,8 @@ router.beforeEach(async (to, from, next) => {
   // 访问根路径时，检查数据库中是否有Token
   if (to.path === '/') {
     try {
-      const result = await api.getToken()
-      if (result.success && result.data && result.data.token) {
-        // 数据库中有Token，保存到localStorage并跳转到统计页
-        localStorage.setItem('api_token', result.data.token)
+      const result = await api.getTokenStatus()
+      if (result.success && result.data && result.data.configured) {
         return next('/stats')
       } else {
         // 数据库中没有Token，跳转到引导页
@@ -76,8 +74,8 @@ router.beforeEach(async (to, from, next) => {
 
   // 检查是否已配置智谱AI Token
   try {
-    const result = await api.getToken()
-    if (result.success && result.data && result.data.token) {
+    const result = await api.getTokenStatus()
+    if (result.success && result.data && result.data.configured) {
       // 已配置Token，允许访问
       return next()
     }
